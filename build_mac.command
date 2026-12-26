@@ -28,7 +28,7 @@ pyinstaller --noconfirm --onedir --windowed \
   "iykyk_mac_v1.8.py"
 
 echo "[4/5] Packing encrypted assets.dat..."
-python pack_assets.py templates "dist/iykyk.app/Contents/MacOS/assets.dat"
+python pack_assets.py "dist/iykyk.app/Contents/MacOS/assets.dat"
 if [ -d "dist/iykyk" ]; then
   cp "dist/iykyk.app/Contents/MacOS/assets.dat" "dist/iykyk/assets.dat"
 fi
