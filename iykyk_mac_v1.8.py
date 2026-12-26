@@ -1790,6 +1790,18 @@ class UserIdentity:
                         guid = str(val).strip().lower()
             except Exception:
                 guid = ""
+        elif sys.platform == "darwin":
+            try:
+                out = subprocess.check_output(
+                    ["/usr/sbin/ioreg", "-rd1", "-c", "IOPlatformExpertDevice"],
+                    text=True,
+                    timeout=3.0,
+                )
+                m = re.search(r'"IOPlatformUUID"\s*=\s*"([^"]+)"', out)
+                if m:
+                    guid = m.group(1).strip().lower()
+            except Exception:
+                guid = ""
         user = (os.environ.get("USERNAME") or os.environ.get("USER") or "").strip().lower()
         if guid:
             return f"{guid}_{user}"
