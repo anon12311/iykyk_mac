@@ -1,0 +1,20 @@
+TERMLINK // GLOSSARY (v1.7)
+=============================
+Quick reference mapping TERMLINK protocol terms to in-game modes and features.
+
+[PROTOCOLS (MODES)]
+- SEQ-20 + TOWER (DUAL)      = Ninja Road + Phantom Castle (skips PC 01:00-07:00 & uses 30m-150m variable PC pacing when Guard != OFF)
+- SEQ-20 LOOP ONLY           = Ninja Road Only
+- TOWER OPS ONLY             = Phantom Castle Only (skips 01:00-07:00 & uses 30m-150m variable pacing when Guard != OFF)
+- CALIBRATION NODE (TRIAL)   = Trial Missions (B / A Rank)
+- SUPPLY NODE (STANDARD)     = Emergency / Weekly Missions (Ramen, Scrolls, Ryo, Impact, Event)
+
+[CONTROLS & SAFETY]
+- ABORT GATE                 = Retreat on Ninja Road Map X (or Full Clear)
+- CRED REFILL / CELLS        = Stamina Refill (2-Star / 3-Star Pills / Pearls)
+- 0.5x PWR                   = Half-Stamina Event Toggle
+- TWR LOCKED / OVR           = Phantom Castle Closed / Manual Override
+- CYCLE GUARD                = Anti-ban Humanizer (OFF / LIGHT / REALISTIC / CAUTIOUS / CUSTOM)
+- OPTIONAL OFF-HOURS WINDOW  = Optional local-time rest window (default 01:00-08:00)
+- HOLD // HUMAN CHECK        = Safe Auto-Pause when "Are you here?" pops up (never auto-clicks; press F3 after answering)
+- #user-pings                = Direct Discord @mention alert when paused on an issue or stopped on fault

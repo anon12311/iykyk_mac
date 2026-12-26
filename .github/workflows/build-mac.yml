@@ -1,0 +1,49 @@
+name: Build iykyk macOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements_mac.txt
+
+      - name: Build iykyk.app with PyInstaller
+        run: |
+          pyinstaller --noconfirm --onedir --windowed \
+            --name "iykyk" \
+            --collect-all adbutils \
+            "iykyk_mac_v1.8.py"
+
+      - name: Pack assets.dat into app bundle
+        run: |
+          python pack_assets.py templates "dist/iykyk.app/Contents/MacOS/assets.dat"
+          if [ -d "dist/iykyk" ]; then
+            cp "dist/iykyk.app/Contents/MacOS/assets.dat" "dist/iykyk/assets.dat"
+          fi
+
+      - name: Zip iykyk.app
+        run: |
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent "iykyk.app" "iykyk_mac_v1.8.zip"
+
+      - name: Upload macOS build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iykyk_mac_v1.8
+          path: dist/iykyk_mac_v1.8.zip
