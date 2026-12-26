@@ -32,6 +32,7 @@ python pack_assets.py "dist/iykyk.app/Contents/MacOS/assets.dat"
 if [ -d "dist/iykyk" ]; then
   cp "dist/iykyk.app/Contents/MacOS/assets.dat" "dist/iykyk/assets.dat"
 fi
+codesign --force --deep --sign - "dist/iykyk.app"
 
 echo "[5/5] Creating dist/iykyk_mac_v1.8.zip..."
 cd dist

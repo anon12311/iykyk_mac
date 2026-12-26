@@ -529,30 +529,67 @@ def probe_devices_resolutions(devices, timeout: float = 2.0) -> dict:
     return out
 
 
+def _resolve_adb_exe() -> str:
+    """Finds adb on Windows or macOS (including ~/platform-tools/adb and Homebrew)."""
+    candidates = []
+    if os.name != "nt":
+        home = os.path.expanduser("~")
+        candidates.extend([
+            os.path.join(home, "platform-tools", "adb"),
+            "/opt/homebrew/bin/adb",
+            "/usr/local/bin/adb",
+            "/usr/bin/adb",
+        ])
+    found = shutil.which("adb")
+    if found:
+        candidates.append(found)
+    for path in candidates:
+        if path and os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+    try:
+        p = adbutils.adb_path()
+        if p and os.path.isfile(p):
+            return p
+    except Exception:
+        pass
+    return "adb"
+
+
 def recover_stale_adb_bridge(adb_client=None, target_serial: str = "", hard_restart: bool = False) -> bool:
     """Recovers offline/stale LDPlayer/MuMu/BlueStacks ADB sockets without restarting the emulator."""
     ran = False
     flags = subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0
+    adb_exe = _resolve_adb_exe()
+    has_adb_bin = os.path.isfile(adb_exe) or bool(shutil.which(adb_exe))
     if target_serial and ":" in target_serial and adb_client is not None:
         try:
             adb_client.disconnect(target_serial)
         except Exception:
             pass
-    try:
-        adb_exe = adbutils.adb_path()
-    except Exception:
-        adb_exe = "adb"
-    try:
-        subprocess.run([adb_exe, "reconnect", "offline"], capture_output=True, timeout=4.0, creationflags=flags)
-        ran = True
-    except Exception:
-        pass
-    if hard_restart:
+    if has_adb_bin:
         try:
-            subprocess.run([adb_exe, "kill-server"], capture_output=True, timeout=4.0, creationflags=flags)
-            time.sleep(0.6)
-            subprocess.run([adb_exe, "start-server"], capture_output=True, timeout=6.0, creationflags=flags)
-            time.sleep(0.8)
+            subprocess.run([adb_exe, "reconnect", "offline"], capture_output=True, timeout=4.0, creationflags=flags)
+            ran = True
+        except Exception:
+            pass
+        if hard_restart:
+            try:
+                subprocess.run([adb_exe, "kill-server"], capture_output=True, timeout=4.0, creationflags=flags)
+                time.sleep(0.6)
+                subprocess.run([adb_exe, "start-server"], capture_output=True, timeout=6.0, creationflags=flags)
+                time.sleep(0.8)
+                ran = True
+            except Exception:
+                pass
+        if target_serial and ":" in target_serial:
+            try:
+                subprocess.run([adb_exe, "connect", target_serial], capture_output=True, timeout=4.0, creationflags=flags)
+                ran = True
+            except Exception:
+                pass
+    if target_serial and ":" in target_serial and adb_client is not None:
+        try:
+            adb_client.connect(target_serial, timeout=2.5)
             ran = True
         except Exception:
             pass
