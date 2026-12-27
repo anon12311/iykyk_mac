@@ -1791,17 +1791,48 @@ class UserIdentity:
             except Exception:
                 guid = ""
         elif sys.platform == "darwin":
+            id_file = os.path.join(os.path.expanduser("~"), ".iykyk_mac_id")
+            try:
+                if os.path.isfile(id_file):
+                    with open(id_file, "r", encoding="utf-8") as f:
+                        saved = f.read().strip().lower()
+                    if saved:
+                        return saved
+            except Exception:
+                pass
             try:
                 out = subprocess.check_output(
                     ["/usr/sbin/ioreg", "-rd1", "-c", "IOPlatformExpertDevice"],
                     text=True,
-                    timeout=3.0,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5.0,
                 )
                 m = re.search(r'"IOPlatformUUID"\s*=\s*"([^"]+)"', out)
                 if m:
                     guid = m.group(1).strip().lower()
             except Exception:
                 guid = ""
+            if not guid:
+                try:
+                    out = subprocess.check_output(
+                        ["/usr/sbin/system_profiler", "SPHardwareDataType"],
+                        text=True,
+                        stderr=subprocess.DEVNULL,
+                        timeout=8.0,
+                    )
+                    m = re.search(r"Hardware UUID:\s*([0-9A-Fa-f-]+)", out)
+                    if m:
+                        guid = m.group(1).strip().lower()
+                except Exception:
+                    guid = ""
+            user = (os.environ.get("USERNAME") or os.environ.get("USER") or "").strip().lower()
+            seed = f"{guid}_{user}" if guid else f"{platform.node().strip().lower()}_{user}_{uuid.getnode()}"
+            try:
+                with open(id_file, "w", encoding="utf-8") as f:
+                    f.write(seed)
+            except Exception:
+                pass
+            return seed
         user = (os.environ.get("USERNAME") or os.environ.get("USER") or "").strip().lower()
         if guid:
             return f"{guid}_{user}"
